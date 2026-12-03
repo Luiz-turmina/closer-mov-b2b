@@ -38,13 +38,15 @@
 
     /* 2 · novembro em 4 números */
     var pctLeads = Math.round((nov.leads / avgLeads - 1) * 100);
+    function cmp(v, avg) { var r = v / avg; return r >= 1.05 ? "up" : r >= 0.95 ? "" : "dn"; }
+    var vendasOk = nov.vendas / avgVen >= 0.9;
     sl("t-ink", "Novembro em números",
-      eb("Novembro") + hd("l", "Recorde de leads,<br/><em>vendas abaixo</em> da média") +
+      eb("Novembro") + hd("l", vendasOk ? "Recorde de leads,<br/>vendas <em>na média</em>" : "Recorde de leads,<br/><em>vendas abaixo</em> da média") +
       '<div class="kpis">' +
       '<div class="kpi" data-a><b><span data-count="' + nov.leads + '">' + nov.leads + '</span></b><span>leads novos</span><em class="up">+' + pctLeads + '% vs. média Jul–Out (' + n0(avgLeads) + ')</em></div>' +
-      '<div class="kpi" data-a><b><span data-count="' + nov.vendas + '">' + nov.vendas + '</span></b><span>vendas fechadas</span><em class="dn">média Jul–Out: ' + nd(avgVen) + '</em></div>' +
-      '<div class="kpi" data-a><b><small>R$</small><span data-count="' + Math.round(nov.valor / 1000) + '">' + Math.round(nov.valor / 1000) + '</span><small>mil</small></b><span>em mensalidades novas</span><em class="dn">média Jul–Out: ' + mil(avgVal) + '</em></div>' +
-      '<div class="kpi" data-a><b><span data-count="' + nov.carros + '">' + nov.carros + '</span></b><span>carros</span><em class="dn">média Jul–Out: ' + n0(avgCar) + '</em></div>' +
+      '<div class="kpi" data-a><b><span data-count="' + nov.vendas + '">' + nov.vendas + '</span></b><span>vendas fechadas</span><em class="' + cmp(nov.vendas, avgVen) + '">média Jul–Out: ' + nd(avgVen) + '</em></div>' +
+      '<div class="kpi" data-a><b><small>R$</small><span data-count="' + Math.round(nov.valor / 1000) + '">' + Math.round(nov.valor / 1000) + '</span><small>mil</small></b><span>em mensalidades novas</span><em class="' + cmp(nov.valor, avgVal) + '">média Jul–Out: ' + mil(avgVal) + '</em></div>' +
+      '<div class="kpi" data-a><b><span data-count="' + nov.carros + '">' + nov.carros + '</span></b><span>carros</span><em class="' + cmp(nov.carros, avgCar) + '">média Jul–Out: ' + n0(avgCar) + '</em></div>' +
       "</div>" + src());
 
     /* 3 · seis meses */
@@ -57,30 +59,31 @@
     }
     sl("t-paper", "Seis meses",
       eb("Junho a dezembro") + hd("l", "Seis meses de <em>operação</em>") +
-      '<div class="charts"><div class="ch" data-a><h4>Leads novos</h4>' + cols("leads", n0) + '</div><div class="ch" data-a><h4>Vendas fechadas</h4>' + cols("vendas", n0) + '</div><div class="ch" data-a><h4>Mensalidade nova (R$ mil)</h4>' + cols("valor", function (v) { return n0(v / 1000); }) + "</div></div>" +
-      '<p class="note" data-a>Setembro foi o pico (' + M[3].vendas + ' vendas). Novembro trouxe o maior volume de leads, mas o fechamento deles ainda está em curso. <b>*Dezembro: parcial até ' + D.meta.corte.slice(0, 5) + '.</b></p>' + src());
+      '<div class="charts"><div class="ch" data-a><h4>Leads novos</h4>' + cols("leads", n0) + '</div><div class="ch" data-a><h4>Vendas fechadas</h4>' + cols("vendas", n0) + '</div><div class="ch" data-a><h4>Carros vendidos</h4>' + cols("carros", n0) + "</div></div>" +
+      '<p class="note" data-a>Setembro foi o pico (' + M[3].vendas + ' vendas, ' + M[3].carros + ' carros). Novembro trouxe o maior volume de leads e o fechamento deles ainda está em curso. <b>*Dezembro: parcial até ' + D.meta.corte.slice(0, 5) + ', já com a venda de ' + D.carros_dez.polyvac.carros + ' carros em assinatura.</b></p>' + src());
 
     /* 4 · por que novembro ficou abaixo */
     var sn = nov.safra_nov, motPf = nov.perdas_motivo;
     var topP = motPf.slice(0, 3), topPsum = sum(topP, function (x) { return x.v; });
     function seg(v, tot, cls, lab) { var p = v / tot * 100; return '<div class="' + cls + '" style="flex:0 0 ' + p.toFixed(2) + '%">' + (p > 7 ? v : "") + "</div>"; }
     sl("t-orange", "Por que ficou abaixo",
-      eb("Leitura de novembro") + hd("l", "Por que novembro <em>ficou abaixo</em>") +
+      eb("Leitura de novembro") + hd("l", "O que explica <em>novembro</em>") +
       '<div class="cards3">' +
       '<div class="cd" data-a><b>' + sn.abertos + '</b><h3>de ' + sn.leads + ' leads ainda estão abertos</h3><p>Lead novo leva tempo: a mediana até fechar é <b>' + n0(T.med) + ' dias</b> e 1 em cada 4 leva mais de <b>' + n0(T.p75) + '</b>.</p></div>' +
-      '<div class="cd" data-a><b>' + milD(nov.ticket) + '</b><h3>de mensalidade média por venda</h3><p>Em Jul–Out foi de <b>' + milD(ticketJO) + '</b>. Vendas menores, não só menos vendas.</p></div>' +
+      '<div class="cd" data-a><b>' + milD(nov.ticket) + '</b><h3>de mensalidade média por venda</h3><p>Em Jul–Out foi de <b>' + milD(ticketJO) + '</b>. Os contratos de novembro foram menores.</p></div>' +
       '<div class="cd" data-a><b>' + nov.perdidas + '</b><h3>leads encerrados como perdidos</h3><p>' + Math.round(topPsum / nov.perdidas * 100) + '% por falta de retorno, cliente PF/RAC ou desistência.</p></div>' +
       "</div>" +
       '<div class="stk" data-a>' + seg(sn.vendas, sn.leads, "g") + seg(sn.perdidas, sn.leads, "p") + seg(sn.abertos, sn.leads, "a") + "</div>" +
       '<div class="stk-l" data-a><span><i style="background:#16A34A"></i>' + sn.vendas + ' ganhas</span><span><i style="background:#7C6B5F"></i>' + sn.perdidas + ' perdidas</span><span><i style="background:var(--acc)"></i>' + sn.abertos + ' em andamento</span><span style="margin-left:auto">Leads criados em novembro</span></div>');
 
-    /* 5 · as 8 vendas */
-    var L = nov.lista;
+    /* 5 · vendas de novembro */
+    var L = nov.lista, nAj = L.filter(function (x) { return x.aj; }).length, dd = L.filter(function (x) { return x.dias != null; });
     sl("t-paper", "Vendas de novembro",
-      eb("Novembro") + hd("m", "As <em>" + L.length + " vendas</em> de novembro") +
-      '<table class="tbl sm" data-a="f"><thead><tr><th>Dia</th><th>Empresa</th><th>Vendedor</th><th class="n">Carros</th><th class="n">Mensal</th><th>Prazo</th><th class="n">Dias até fechar</th></tr></thead><tbody>' +
-      L.map(function (x, i) { return '<tr style="--i:' + i + '"><td class="dim">' + esc(x.dia) + '</td><td class="e">' + esc(x.t) + '</td><td>' + esc(x.v) + '</td><td class="n">' + x.carros + '</td><td class="n">' + brl(x.valor) + '</td><td class="dim">' + esc(x.prazo || "—") + '</td><td class="n">' + n0(x.dias) + "</td></tr>"; }).join("") +
-      '<tr class="tot"><td></td><td>Total</td><td></td><td class="n">' + sum(L, function (x) { return x.carros; }) + '</td><td class="n">' + brl(sum(L, function (x) { return x.valor; })) + '</td><td></td><td class="n">' + n0(sum(L, function (x) { return x.dias; }) / L.length) + " (média)</td></tr></tbody></table>" + src());
+      eb("Novembro · fechamento corrigido") + hd("m", "As <em>" + L.length + " vendas</em> de novembro") +
+      '<table class="tbl sm xs" data-a="f"><thead><tr><th>Dia</th><th>Empresa</th><th>Vendedor</th><th class="n">Carros</th><th class="n">Mensal</th><th>Prazo</th><th class="n">Dias até fechar</th></tr></thead><tbody>' +
+      L.map(function (x, i) { return '<tr style="--i:' + i + '"><td class="dim">' + esc(x.dia) + '</td><td class="e">' + esc(x.t) + (x.aj ? " *" : "") + '</td><td>' + esc(x.v) + '</td><td class="n">' + x.carros + '</td><td class="n">' + brl(x.valor) + '</td><td class="dim">' + esc(x.prazo || "—") + '</td><td class="n">' + (x.dias == null ? "—" : n0(x.dias)) + "</td></tr>"; }).join("") +
+      '<tr class="tot"><td></td><td>Total</td><td></td><td class="n">' + sum(L, function (x) { return x.carros; }) + '</td><td class="n">' + brl(nov.valor) + '</td><td></td><td class="n">' + n0(sum(dd, function (x) { return x.dias; }) / dd.length) + " (média)</td></tr></tbody></table>" +
+      src("* " + nAj + " fechamentos ajustados pela BLU em " + D.meta.corte.slice(0, 5) + " (ganho ainda não lançado ou data corrigida no Ploomes). Dia 30/11 estimado onde não há data."));
 
     /* 6 · funil histórico */
     var fin = F[F.length - 1];
@@ -137,17 +140,32 @@
       '<table class="tbl sm" data-a="f"><thead><tr><th>Empresa</th><th>Etapa</th><th>Vendedor</th><th class="n">Carros</th><th class="n">Chance em dez.</th><th class="n">Parado</th><th>Próximo passo</th></tr></thead><tbody>' +
       Q.map(function (x, i) { return '<tr style="--i:' + i + '"><td class="e">' + esc(x.t) + '</td><td>' + esc(x.e) + '</td><td class="dim">' + esc(x.v.split(" ")[0]) + '</td><td class="n">' + (x.carros || "—") + '</td><td class="n"><span class="pill hot">' + Math.round(x.pdez) + '%</span></td><td class="n dim">' + n0(x.parado) + ' d</td><td class="w">' + esc(x.acao.replace(/ \(parado[^)]*\)/, "").replace("Fechar: confirmar", "Confirmar").replace("Aguardar o crédito e acompanhar de perto", "Acompanhar o crédito").replace("Resolver a pendência com o cliente", "Resolver a pendência")) + "</td></tr>"; }).join("") + "</tbody></table>");
 
-    /* 12 · dezembro */
-    var tk = P.ticket_med;
-    function scn(cls, name, v, nota, ex) { return '<div class="sc ' + cls + '" data-a><h4>' + name + "</h4><b><span data-count=\"" + v + '">' + v + "</span><small>vendas</small></b><p>" + nota + '</p><div class="v">≈ ' + mil(v * tk) + " /mês · " + Math.round(v * P.carros_por_venda) + " carros</div></div>"; }
+    /* 12 · a trava das propostas */
+    var CD = D.carros_dez, nm = CD.nomes, fn = function (k) { return nm[k].split(" ")[0]; };
+    var projT = CD.projecao_time, pp = CD.propostas.pedro + CD.propostas.luan;
+    function sgm(v, cls) { var p = v / projT * 100; return '<div class="' + cls + '" style="flex:0 0 ' + p.toFixed(2) + '%">' + v + "</div>"; }
+    sl("t-orange", "Propostas",
+      eb("Dezembro · o gargalo") + hd("l", "<em>" + pp + " propostas</em> esperando envio") +
+      '<p class="sub" data-a>Na última semana de novembro perdemos o acesso para emitir propostas. Hoje dependem do time interno da Movida, e é onde estão os carros de dezembro.</p>' +
+      '<div class="stk" data-a style="margin-top:30px">' + sgm(CD.garantido.luan, "g") + sgm(CD.pipe.pedro, "p") + sgm(CD.pipe.luan, "a") + "</div>" +
+      '<div class="stk-l" data-a><span><i style="background:#16A34A"></i>' + CD.garantido.luan + ' garantidos (' + fn("luan") + ')</span><span><i style="background:#7C6B5F"></i>' + CD.pipe.pedro + ' carros nas propostas de ' + fn("pedro") + '</span><span><i style="background:var(--acc)"></i>' + CD.pipe.luan + ' carros nas propostas de ' + fn("luan") + '</span><span style="margin-left:auto"><b>' + projT + "</b> carros na projeção do time · meta " + CD.meta.total + "</span></div>" +
+      '<div class="cards3" style="margin-top:34px">' +
+      '<div class="cd" data-a><b>' + CD.propostas.pedro + '</b><h3>propostas de ' + esc(nm.pedro) + '</h3><p>Viram <b>' + CD.pipe.pedro + ' carros</b> na projeção.</p></div>' +
+      '<div class="cd" data-a><b>' + CD.propostas.luan + '</b><h3>propostas de ' + esc(nm.luan) + '</h3><p>Viram <b>' + CD.pipe.luan + ' carros</b>, fora os <b>' + CD.garantido.luan + '</b> que já estão garantidos.</p></div>' +
+      '<div class="cd" data-a><b>' + CD.polyvac.carros + '</b><h3>carros na venda em assinatura</h3><p>' + brl(CD.polyvac.valor) + ' por mês, assinando em ' + D.meta.corte.slice(0, 5) + ".</p></div></div>");
+
+    /* 13 · dezembro em carros */
+    var CN = CD.cen;
+    function scn(c, main) {
+      var exige = c.n.indexOf("histórica") > -1 ? "Taxas históricas por etapa aplicadas aos negócios em fase final, mais os " + CD.garantido.luan + " garantidos."
+        : esc(fn("pedro")) + " fecha <b>" + n0(c.pedro_pct_pipe) + "%</b> dos " + CD.pipe.pedro + " carros · " + esc(fn("luan")) + " fecha <b>" + n0(c.luan_pct_pipe) + "%</b> dos " + CD.pipe.luan + " (além dos " + CD.garantido.luan + ").";
+      return '<div class="sc ' + (main ? "main" : "") + '" data-a><h4>' + esc(c.n) + '</h4><b><span data-count="' + Math.round(c.total) + '">' + Math.round(c.total) + "</span><small>carros</small></b>" +
+        '<p>' + exige + '</p><div class="v">' + n0(c.pct_meta) + "% da meta · " + n0(c.pct_proj) + '% da projeção</div><div class="v" style="font-weight:600;opacity:.85">≈ ' + mil(c.valor) + " /mês · " + esc(fn("pedro")) + " " + n0(c.pedro) + " + " + esc(fn("luan")) + " " + n0(c.luan) + "</div></div>";
+    }
     sl("t-paper", "Dezembro",
-      eb("Previsão · dezembro de 2026") + hd("l", "Dezembro: <em>" + P.cons.v + " a " + P.otim.v + "</em> vendas, provável " + P.prov.v) +
-      '<div class="scn">' +
-      scn("", "Conservador", P.cons.v, "Ritmo mediano dos últimos meses (" + P.ritmo_med + " vendas/mês).") +
-      scn("main", "Provável", P.prov.v, P.ate_hoje + " já fechada + ~" + nd(ff.esp_dez) + " esperadas dos " + ff.n + " negócios em fase final.") +
-      scn("", "Otimista", P.otim.v, "Provável somado ao erro médio histórico do método (" + nd(P.mae) + ").") +
-      "</div>" +
-      '<div class="scn-n" data-a><div><b>' + P.ate_hoje + '</b>venda já registrada em dezembro</div><div><b>' + n0(P.janela_dias) + ' dias</b>restantes de previsão</div><div><b>' + milD(tk) + '</b>ticket médio de referência</div></div>');
+      eb("Previsão · dezembro de 2026 · meta " + CD.meta.total + " carros") + hd("l", "Dezembro: de <em>" + Math.round(CN[0].total) + "</em> a <em>" + Math.round(CN[2].total) + "</em> carros") +
+      '<div class="scn sm">' + scn(CN[0], false) + scn(CN[1], true) + scn(CN[2], false) + "</div>" +
+      '<div class="scn-n" data-a><div><b>' + CD.meta.total + '</b>meta (' + CD.meta.por_vend + ' para cada)</div><div><b>' + projT + '</b>projeção do time</div><div><b>' + milD(CD.valor_carro) + '</b>mensalidade média por carro</div></div>');
 
     /* 13 · precisão */
     var BT = P.backtest, W = 1500, H = 460, pl = 54, pb = 50, pt = 16;
@@ -159,10 +177,10 @@
     var xl = BT.map(function (b, i) { return '<text x="' + X(i) + '" y="' + (H - 14) + '" text-anchor="middle">' + b.d + "</text>"; }).join("");
     var dots = BT.map(function (b, i) { return '<circle class="dt" cx="' + X(i) + '" cy="' + Y(b.real) + '" r="7"/>'; }).join("");
     sl("t-ink", "Precisão",
-      eb("Quanto confiar na previsão · teste com dados passados") + hd("l", "Margem de erro: <em>~" + n0(P.mae) + " vendas</em> por mês") +
+      eb("Base histórica · teste com dados passados") + hd("l", "Margem de erro: <em>~" + n0(P.mae) + " vendas</em> por mês") +
       '<div data-a="f" style="margin-top:20px"><svg class="lc" viewBox="0 0 ' + W + " " + H + '">' + grid + xl + '<path class="ln pv" d="' + path("prev") + '"/><path class="ln rl" d="' + path("real") + '"/>' + dots + "</svg></div>" +
       '<div class="leg" data-a><span><i style="background:var(--hl)"></i>Previsto para os 28 dias seguintes</span><span><i style="background:var(--fg)"></i>Vendas reais</span><span style="margin-left:auto;color:var(--mut)">Cada ponto = previsão feita naquela data</span></div>' +
-      '<div class="sp" data-a><div><b>' + nd(P.mae) + "</b>erro médio (vendas em 28 dias)</div><div><b>" + P.dentro + " de " + P.n_bt + "</b>previsões dentro do erro médio</div><div><b>" + nd(P.mae_ingenuo) + "</b>erro de “repetir o mês passado”</div><div><b>" + P.cons.v + "–" + P.otim.v + "</b>faixa honesta para dezembro</div></div>");
+      '<div class="sp" data-a><div><b>' + nd(P.mae) + "</b>erro médio (vendas em 28 dias)</div><div><b>" + P.dentro + " de " + P.n_bt + "</b>previsões dentro do erro médio</div><div><b>" + nd(P.mae_ingenuo) + "</b>erro de “repetir o mês passado”</div><div><b>" + P.cons.v + "–" + P.otim.v + "</b>faixa da base histórica para dezembro (vendas)</div></div>");
 
     /* 14 · vendedores */
     var V = D.vendedores.slice().sort(function (a, b) { return a.v < b.v ? 1 : -1; });
@@ -176,13 +194,14 @@
     /* 15 · o que destrava */
     var parados = D.quase.filter(function (x) { return x.parado >= 20; }).length;
     var cred = (carMap["Análise de Crédito"] || { n: 0 }).n + (carMap["Pendência Comercial"] || { n: 0 }).n;
+    var nAj2 = nov.lista.filter(function (x) { return x.aj; }).length;
     sl("t-orange", "O que destrava",
       eb("Próximos passos") + hd("l", "O que <em>destrava</em> dezembro") +
       '<div class="rows">' +
-      '<div class="row" style="--d:.0s" data-a="f"><span class="n">1</span><div><h3>Crédito mais rápido</h3><p><b>' + cred + ' negócios</b> aguardam análise ou pendência. Reprovação de crédito já respondeu por ' + nd(D.motivos[2].p) + "% das perdas.</p></div></div>" +
-      '<div class="row" style="--d:.1s" data-a="f"><span class="n">2</span><div><h3>Retomar os parados</h3><p><b>' + parados + " de " + D.quase_total.n + '</b> negócios quentes estão há 20 dias ou mais sem movimento.</p></div></div>' +
-      '<div class="row" style="--d:.2s" data-a="f"><span class="n">3</span><div><h3>Preencher o valor da proposta</h3><p><b>' + ff.sem_valor + " de " + ff.n + '</b> negócios finais estão sem valor: a previsão em reais fica no escuro.</p></div></div>' +
-      '<div class="row" style="--d:.3s" data-a="f"><span class="n">4</span><div><h3>Foto semanal do funil</h3><p>Guardando o funil toda semana, <b>em janeiro medimos a precisão de verdade</b>.</p></div></div>' +
+      '<div class="row" style="--d:.0s" data-a="f"><span class="n">1</span><div><h3>Liberar as propostas</h3><p><b>' + pp + ' propostas</b> aguardam o envio pelo time Movida: concentram ' + (CD.pipe.pedro + CD.pipe.luan) + ' dos ' + projT + ' carros projetados.</p></div></div>' +
+      '<div class="row" style="--d:.1s" data-a="f"><span class="n">2</span><div><h3>Crédito mais rápido</h3><p><b>' + cred + ' negócios</b> aguardam análise ou pendência. Reprovação de crédito já respondeu por ' + nd(D.motivos[2].p) + '% das perdas.</p></div></div>' +
+      '<div class="row" style="--d:.2s" data-a="f"><span class="n">3</span><div><h3>Retomar os parados</h3><p><b>' + parados + " de " + D.quase_total.n + '</b> negócios quentes estão há 20 dias ou mais sem movimento.</p></div></div>' +
+      '<div class="row" style="--d:.3s" data-a="f"><span class="n">4</span><div><h3>Ploomes em dia</h3><p><b>' + nAj2 + ' fechamentos</b> de novembro com ajuste manual e ' + ff.sem_valor + ' negócios finais sem valor. Ganho e valor no ato.</p></div></div>' +
       "</div>");
 
     /* 16 · fim */
