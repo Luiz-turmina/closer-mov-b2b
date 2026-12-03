@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Movida × BLU · Calculadora de funil</title>
+<meta name="description" content="Simule leads, vendas, valor e carros com as taxas históricas de conversão." />
+<meta name="theme-color" content="#FF5000" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="calc.css?v=3" />
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="movida-logo-branco.svg" alt="Movida" /><span>×</span><img src="logo-blu-branca.svg" alt="BLU" /></div>
+  <a class="back" href="index.html#16">← Apresentação</a>
+</header>
+<main id="app" hidden>
+  <section class="hero">
+    <p class="eb">Calculadora de funil</p>
+    <h1>Quanto lead <em>vira venda?</em></h1>
+    <p class="lead">Taxas de conversão reais, de <b id="h-leads">—</b> leads de <span id="h-per">—</span>. Mude as premissas e veja o resultado na hora.</p>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-fwd" class="on" aria-selected="true">Quanto vou vender</button>
+    <button role="tab" id="tab-rev" aria-selected="false">Quantos leads preciso</button>
+  </div>
+
+  <div class="grid">
+    <aside class="panel">
+      <div class="grp" id="g-fwd">
+        <h3>Leads por mês</h3>
+        <div class="num"><input id="in-leads" type="number" min="0" max="2000" step="1" inputmode="numeric" /><span>leads</span></div>
+        <input id="rg-leads" type="range" min="0" max="500" step="1" aria-label="Leads por mês" />
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="grp" id="g-rev" hidden>
+        <h3>Meta de vendas por mês</h3>
+        <div class="num"><input id="in-meta" type="number" min="1" max="500" step="1" inputmode="numeric" /><span>vendas</span></div>
+        <input id="rg-meta" type="range" min="1" max="60" step="1" aria-label="Meta de vendas por mês" />
+        <div class="chips" id="chips-meta"></div>
+      </div>
+
+      <div class="grp">
+        <h3>Taxas de conversão</h3>
+        <div class="seg" id="seg"></div>
+        <div id="rates"></div>
+        <p class="tiny">Cada taxa é a % que passa para a etapa seguinte. Mexer em qualquer uma vira “Personalizado”.</p>
+      </div>
+
+      <div class="grp two">
+        <div><h3>Mensalidade por venda</h3><div class="num"><span>R$</span><input id="in-ticket" type="number" min="0" step="50" inputmode="numeric" /></div></div>
+        <div><h3>Carros por venda</h3><div class="num"><input id="in-carros" type="number" min="1" step="0.1" inputmode="decimal" /></div></div>
+      </div>
+    </aside>
+
+    <section class="out">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="card">
+        <h3>O funil <small id="f-sub"></small></h3>
+        <div id="funnel"></div>
+      </div>
+
+      <div class="card" id="c-ramp">
+        <h3>Vendas mês a mês <small>leads constantes; a venda chega semanas depois</small></h3>
+        <div id="ramp"></div>
+        <p class="tiny" id="ramp-note"></p>
+      </div>
+
+      <div class="card">
+        <h3>Onde mexer rende mais <small>+5 pontos em uma etapa, o resto igual</small></h3>
+        <div id="sens"></div>
+      </div>
+
+      <p class="foot" id="foot"></p>
+    </section>
+  </div>
+</main>
+<script src="dados.enc.js"></script>
+<script src="gate.js"></script>
+<script src="calc.js?v=3"></script>
+</body>
+</html>
